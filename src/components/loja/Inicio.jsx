@@ -111,7 +111,7 @@ export function Hero({ onShop, onAbout }) {
               {/* Foto viva: aproxima devagar e anda mais lento que a página (parallax) */}
               <div data-parallax="0.08" data-parallax-max="36" className="parallax">
                 <div className="foto-viva">
-                  <SafeImage src={star.image} alt={star.name} className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105" />
+                  <SafeImage src={star.image} alt={star.name} loading="eager" fetchpriority="high" className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105" />
                 </div>
               </div>
               <span className="foto-viva-luz pointer-events-none absolute inset-0" aria-hidden="true" />

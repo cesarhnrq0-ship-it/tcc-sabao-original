@@ -10,7 +10,6 @@ export const SECOES = [
   { id: "hero", label: "Banner principal (topo)" },
   { id: "beneficios", label: "Faixa de benefícios" },
   { id: "linhas", label: "Compre por linha" },
-  { id: "historia", label: "Como funciona (história com rolagem)" },
   { id: "produtos", label: "Catálogo de produtos" },
   { id: "vistos", label: "Vistos recentemente" },
   { id: "quiz", label: "Quiz de recomendação" },

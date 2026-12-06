@@ -15,7 +15,6 @@ import { DEFAULT_STOCK, DEFAULT_STORE, MESSAGES_KEY, MOCK_ORDERS, PROFILE_KEY, a
 import { applyAppearance, normalizeAppearance } from "./lib/aparencia";
 import { lerFavoritosDoLink, registrarVisto } from "./lib/recursos";
 import { CompareBar, RecentlyViewed, SharedFavorites } from "./components/loja/Recursos";
-import { HistoriaWayfarer } from "./components/loja/Historia";
 import { comTransicao, marcarFotoDoCard, useParallax, useRolagemSuave, useTituloMascara } from "./lib/efeitos";
 import { CloudContext, NavContext, ReviewsContext, StoreContext } from "./lib/contextos";
 import { ArrowUp } from "./lib/icones";
@@ -1075,7 +1074,6 @@ export function App() {
               case "hero": return <Hero key={id} onShop={() => navigateTo("produtos")} onAbout={() => navigateTo("sobre")} />;
               case "beneficios": return <BenefitsStrip key={id} />;
               case "linhas": return <CategoryShowcase key={id} onNavigate={navigateTo} />;
-              case "historia": return <HistoriaWayfarer key={id} onShop={() => navigateTo("produtos")} />;
               case "produtos": return <ProductsSection key={id} onOpen={setSelectedProduct} onAdd={addToCart} favs={favs} onToggleFav={toggleFav} setFavs={setFavs} notify={notify} />;
               case "vistos": return <RecentlyViewed key={id} onOpen={openPage} />;
               case "quiz": return <QuizSection key={id} onOpenPage={openPage} onAdd={(p) => (store.customization[p.id] ? setSelectedProduct(p) : addToCart(p))} />;

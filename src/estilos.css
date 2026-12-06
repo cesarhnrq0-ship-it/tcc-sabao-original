@@ -140,12 +140,6 @@ select option,select optgroup{background-color:rgb(var(--surface));color:rgb(var
 .foto-viva-luz{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);background-size:250% 100%;animation:luzViva 7s ease-in-out infinite;mix-blend-mode:soft-light}
 @keyframes luzViva{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
 
-/* Scrollytelling: fotos trocam com fade + zoom; passo ativo acende */
-.historia-camada{opacity:0;transform:scale(1.08);transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
-.historia-camada.is-ativa{opacity:1;transform:none}
-.historia-passo{opacity:.3;transition:opacity .5s ease}
-.historia-passo.is-ativo{opacity:1}
-
 /* View Transitions entre a loja e a página do produto */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 ::view-transition-group(produto-foto){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
@@ -155,10 +149,24 @@ select option,select optgroup{background-color:rgb(var(--surface));color:rgb(var
 .sem-animacao .mask-w>span,.sem-animacao .mask-w>em,.sem-animacao .foto-viva,.sem-animacao .foto-viva-luz{animation:none}
 .sem-animacao.mascara-on main h2[data-mascara]{clip-path:none;transform:none;transition:none}
 .sem-animacao .parallax{transform:none}
-.sem-animacao .historia-passo{opacity:1}
 @media (prefers-reduced-motion: reduce){
   .mascara-on main h2[data-mascara]{clip-path:none;transform:none}
   .parallax{transform:none}
-  .historia-passo{opacity:1}
-  .historia-camada{transition:none}
+}
+
+/* ===================== CELULAR MAIS LEVE =====================
+ * No celular, os efeitos que ficam rodando o tempo todo (brilhos que
+ * se mexem, foto com zoom, desfoque atrás de vidro, textura granulada)
+ * pesam no processador e deixam a rolagem travando. Ficam desligados. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .orb, .float-soft, .spin-slow, .foto-viva, .foto-viva-luz { animation: none !important; }
+  .foto-viva { transform: scale(1.04); will-change: auto; }
+  .foto-viva-luz { display: none; }
+  .parallax { transform: none !important; will-change: auto; }
+  .grain::after { display: none; }
+  header.sticky { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(var(--page) / .97); }
+  .marquee-wrap { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* títulos e cartões aparecem mais rápido */
+  .mask-w>span,.mask-w>em { animation-duration: .7s; animation-delay: calc(var(--i,0)*50ms + 80ms); }
+  .mascara-on main h2[data-mascara] { transition-duration: .6s; }
 }

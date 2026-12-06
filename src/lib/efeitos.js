@@ -112,7 +112,8 @@ export function useParallax() {
     let pedido = 0;
     const aplicar = () => {
       pedido = 0;
-      const ok = podeAnimar();
+      // no celular o parallax fica desligado (rolagem mais leve)
+      const ok = podeAnimar() && !window.matchMedia("(max-width: 767px), (hover: none) and (pointer: coarse)").matches;
       document.querySelectorAll("[data-parallax]").forEach((el) => {
         const f = parseFloat(el.getAttribute("data-parallax")) || 0.1;
         const r = el.getBoundingClientRect();
