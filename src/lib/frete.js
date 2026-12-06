@@ -46,6 +46,7 @@ export const buscarCEP = async (cep) => {
     return out;
   } catch (e) {
     if (e.name === "AbortError") throw new Error("A consulta do CEP demorou demais. Tente de novo.");
+    if (e instanceof TypeError) throw new Error("Não deu para buscar o CEP agora. Preencha o endereço à mão.");
     throw e.message ? e : new Error("Não foi possível consultar o CEP agora.");
   } finally {
     clearTimeout(timer);

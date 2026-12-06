@@ -148,7 +148,7 @@ export function Hero({ onShop, onAbout }) {
 
             <div className="absolute -right-2 top-8 hidden items-center gap-2.5 rounded-2xl bg-banner/80 px-3.5 py-2.5 ring-1 ring-white/15 backdrop-blur sm:flex lg:-right-6">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-destaque text-destaque-fg"><Award className="h-4 w-4" /></span>
-              <span className="text-xs leading-tight"><b className="block text-white">Testado</b><span className="text-white/60">dermatologicamente</span></span>
+              <span className="text-xs leading-tight"><b className="block text-white">Desenvolvido</b><span className="text-white/60">no laboratório SENAI</span></span>
             </div>
           </div>
         )}
