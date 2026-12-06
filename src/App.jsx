@@ -15,6 +15,8 @@ import { DEFAULT_STOCK, DEFAULT_STORE, MESSAGES_KEY, MOCK_ORDERS, PROFILE_KEY, a
 import { applyAppearance, normalizeAppearance } from "./lib/aparencia";
 import { lerFavoritosDoLink, registrarVisto } from "./lib/recursos";
 import { CompareBar, RecentlyViewed, SharedFavorites } from "./components/loja/Recursos";
+import { HistoriaWayfarer } from "./components/loja/Historia";
+import { comTransicao, marcarFotoDoCard, useParallax, useRolagemSuave, useTituloMascara } from "./lib/efeitos";
 import { CloudContext, NavContext, ReviewsContext, StoreContext } from "./lib/contextos";
 import { ArrowUp } from "./lib/icones";
 import { CLOUD_COLLECTIONS, FIREBASE_CONFIG, cloudId, connectFirebase, isTeamEmail, writeUserDoc } from "./lib/nuvem";
@@ -966,7 +968,7 @@ export function App() {
   };
 
   useEffect(() => {
-    const onHash = () => { setPageId(parseRoute()); window.scrollTo({ top: 0 }); };
+    const onHash = () => comTransicao(() => { setPageId(parseRoute()); window.scrollTo({ top: 0, behavior: "instant" }); });
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -975,12 +977,16 @@ export function App() {
     setCartOpen(false);
     if (view !== "store") setView("store");
     if (window.location.hash === `#produto-${id}`) { setPageId(id); window.scrollTo({ top: 0 }); return; }
+    marcarFotoDoCard(id);
     window.location.hash = `produto-${id}`;
   };
   const leavePage = (section = "produtos") => {
     try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch { /* ignora */ }
-    setPageId(null);
-    setTimeout(() => { const el = document.getElementById(section); if (el) el.scrollIntoView({ block: "start" }); }, 60);
+    comTransicao(() => {
+      setPageId(null);
+      const el = document.getElementById(section);
+      if (el) el.scrollIntoView({ block: "start", behavior: "instant" });
+    });
   };
   const nav = { openPage, openQuiz: () => navigateTo("quiz") };
 
@@ -996,6 +1002,11 @@ export function App() {
   };
 
   const liveSelected = selectedProduct ? store.allProducts.find((p) => p.id === selectedProduct.id) : null;
+
+  // Efeitos: rolagem suave, títulos com máscara e parallax (desligam com "reduzir movimento")
+  useRolagemSuave();
+  useTituloMascara();
+  useParallax();
 
   // Animação de entrada ao rolar: elementos com data-reveal surgem quando entram na tela.
   // Só liga com IntersectionObserver e sem "reduzir movimento"; sem JS o conteúdo fica visível.
@@ -1064,6 +1075,7 @@ export function App() {
               case "hero": return <Hero key={id} onShop={() => navigateTo("produtos")} onAbout={() => navigateTo("sobre")} />;
               case "beneficios": return <BenefitsStrip key={id} />;
               case "linhas": return <CategoryShowcase key={id} onNavigate={navigateTo} />;
+              case "historia": return <HistoriaWayfarer key={id} onShop={() => navigateTo("produtos")} />;
               case "produtos": return <ProductsSection key={id} onOpen={setSelectedProduct} onAdd={addToCart} favs={favs} onToggleFav={toggleFav} setFavs={setFavs} notify={notify} />;
               case "vistos": return <RecentlyViewed key={id} onOpen={openPage} />;
               case "quiz": return <QuizSection key={id} onOpenPage={openPage} onAdd={(p) => (store.customization[p.id] ? setSelectedProduct(p) : addToCart(p))} />;

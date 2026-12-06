@@ -212,7 +212,7 @@ export function ProductPage({ productId, onBack, onAdd, onCustomize, onOpenPage,
       {/* A partir do tablet, foto e compra lado a lado; no celular a foto fica mais baixa para o preço aparecer logo */}
       <div className="mt-6 grid gap-6 md:grid-cols-2 md:gap-8 lg:gap-12">
         <div className={`relative overflow-hidden rounded-[2rem] bg-gradient-to-br ${p.accent} shadow-xl shadow-black/5 ring-1 ring-stone-900/5 md:sticky md:top-28 md:self-start`}>
-          <SafeImage src={p.image} alt={p.name} className={`aspect-[4/3] max-h-[75vh] w-full object-cover md:aspect-square ${soldOut ? "opacity-60 grayscale" : ""}`} />
+          <SafeImage src={p.image} alt={p.name} style={{ viewTransitionName: "produto-foto" }} className={`aspect-[4/3] max-h-[75vh] w-full object-cover md:aspect-square ${soldOut ? "opacity-60 grayscale" : ""}`} />
           <span className="absolute left-4 top-4 rounded-full bg-emerald-900 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">{p.badge}</span>
         </div>
 

@@ -10,6 +10,7 @@ export const SECOES = [
   { id: "hero", label: "Banner principal (topo)" },
   { id: "beneficios", label: "Faixa de benefícios" },
   { id: "linhas", label: "Compre por linha" },
+  { id: "historia", label: "Como funciona (história com rolagem)" },
   { id: "produtos", label: "Catálogo de produtos" },
   { id: "vistos", label: "Vistos recentemente" },
   { id: "quiz", label: "Quiz de recomendação" },
@@ -90,7 +91,13 @@ export const normalizeAppearance = (raw) => {
   const known = new Set(SECOES.map((s) => s.id));
   const saved = Array.isArray(r.secoes) ? r.secoes.filter((s) => s && known.has(s.id)).map((s) => ({ id: s.id, on: s.on !== false })) : [];
   // seções novas (de versões futuras) entram no fim, ligadas
-  const secoes = [...saved, ...D.secoes.filter((s) => !saved.some((x) => x.id === s.id))];
+  const secoes = [...saved];
+  D.secoes.forEach((s, i) => {
+    if (secoes.some((x) => x.id === s.id)) return;
+    // entra logo depois da seção que vem antes dela na ordem padrão
+    const antes = i > 0 ? secoes.findIndex((x) => x.id === D.secoes[i - 1].id) : -1;
+    secoes.splice(antes + 1, 0, { ...s });
+  });
   const obj = (key) => Object.fromEntries(Object.keys(D[key]).map((k) => [k, typeof D[key][k] === "boolean" ? (typeof r[key]?.[k] === "boolean" ? r[key][k] : D[key][k]) : str(r[key]?.[k], D[key][k])]));
   const list = (key, max) => (Array.isArray(r[key]) ? r[key].map((x) => str(x, "")).slice(0, max) : D[key]);
   return {

@@ -122,3 +122,43 @@ header.sticky{top:env(safe-area-inset-top,0px)!important}
 select option,select optgroup{background-color:rgb(var(--surface));color:rgb(var(--stone-900))}
 .vidro select option,.vidro select optgroup{background-color:#181c1a;color:#eef0ea}
 .vidro select{color-scheme:dark}
+
+/* ===================== EFEITOS (lib/efeitos.js) ===================== */
+/* Título do topo: cada palavra sobe de trás de uma máscara */
+.mask-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.mask-w>span,.mask-w>em{display:inline-block;animation:maskUp 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*80ms + 150ms)}
+@keyframes maskUp{from{transform:translateY(110%)}to{transform:none}}
+
+/* Títulos das seções: revelados por máscara ao entrar na tela */
+.mascara-on main h2[data-mascara]{clip-path:inset(0 0 100% 0);transform:translateY(.6em);transition:clip-path 1s cubic-bezier(.77,0,.18,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.mascara-on main h2[data-mascara].mascara-in{clip-path:inset(-.2em -.2em -.3em -.2em);transform:none}
+
+/* Foto viva do topo: zoom lento (Ken Burns) + parallax + luz passando */
+.parallax{transform:translate3d(0,var(--parallax,0px),0);will-change:transform}
+.foto-viva{animation:kenBurns 22s ease-in-out infinite alternate;transform-origin:60% 40%;will-change:transform}
+@keyframes kenBurns{from{transform:scale(1.06) translate(0,0)}to{transform:scale(1.16) translate(-2%,-2%)}}
+.foto-viva-luz{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);background-size:250% 100%;animation:luzViva 7s ease-in-out infinite;mix-blend-mode:soft-light}
+@keyframes luzViva{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+
+/* Scrollytelling: fotos trocam com fade + zoom; passo ativo acende */
+.historia-camada{opacity:0;transform:scale(1.08);transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.historia-camada.is-ativa{opacity:1;transform:none}
+.historia-passo{opacity:.3;transition:opacity .5s ease}
+.historia-passo.is-ativo{opacity:1}
+
+/* View Transitions entre a loja e a página do produto */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+::view-transition-group(produto-foto){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-image-pair(produto-foto){isolation:auto}
+
+/* Animações desligadas no painel ou "reduzir movimento" no aparelho */
+.sem-animacao .mask-w>span,.sem-animacao .mask-w>em,.sem-animacao .foto-viva,.sem-animacao .foto-viva-luz{animation:none}
+.sem-animacao.mascara-on main h2[data-mascara]{clip-path:none;transform:none;transition:none}
+.sem-animacao .parallax{transform:none}
+.sem-animacao .historia-passo{opacity:1}
+@media (prefers-reduced-motion: reduce){
+  .mascara-on main h2[data-mascara]{clip-path:none;transform:none}
+  .parallax{transform:none}
+  .historia-passo{opacity:1}
+  .historia-camada{transition:none}
+}

@@ -112,6 +112,7 @@ export function ProductCard({ product, onOpen, onAdd, isFav, onToggleFav, notify
         aria-label={`Ver detalhes de ${product.name}`}
       >
         <SafeImage
+          data-vt-img={product.id}
           src={product.image}
           alt={product.name}
           className={`${FOTO_CLASSE[appearance.formatoFoto]} w-full object-cover transition duration-700 group-hover:scale-110 ${soldOut ? "opacity-60 grayscale" : ""}`}

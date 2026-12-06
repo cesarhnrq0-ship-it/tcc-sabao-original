@@ -44,10 +44,18 @@ export function Hero({ onShop, onAbout }) {
             </p>
           )}
 
-          <h1 className="mt-7 font-serif text-[2.75rem] leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
-            {h.titulo}{h.destaque && " "}
-            {h.destaque && <em className="text-gradient pr-1">{h.destaque}</em>}
-            {h.destaque && "."}
+          <h1 className="mt-7 font-serif text-[2.75rem] leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl" aria-label={`${h.titulo}${h.destaque ? ` ${h.destaque}.` : ""}`}>
+            {/* Cada palavra sobe de trás de uma máscara, uma depois da outra */}
+            {String(h.titulo || "").split(/\s+/).filter(Boolean).map((w, i) => (
+              <React.Fragment key={i}>
+                <span className="mask-w" aria-hidden="true"><span style={{ "--i": i }}>{w}</span></span>{" "}
+              </React.Fragment>
+            ))}
+            {h.destaque && (
+              <span className="mask-w" aria-hidden="true">
+                <em className="text-gradient inline-block pr-1" style={{ "--i": String(h.titulo || "").split(/\s+/).filter(Boolean).length }}>{h.destaque}.</em>
+              </span>
+            )}
           </h1>
           {h.subtitulo && <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">{h.subtitulo}</p>}
 
@@ -97,10 +105,16 @@ export function Hero({ onShop, onAbout }) {
             <div className="absolute inset-6 -z-10 rounded-[3rem] bg-gradient-to-br from-destaque/40 via-emerald-400/20 to-transparent blur-2xl" />
             <button
               onClick={() => nav.openPage(star.id)}
-              className="group block w-full overflow-hidden rounded-[2.5rem] ring-1 ring-white/15 shadow-2xl shadow-black/40"
+              className="foto-viva-moldura group relative block w-full overflow-hidden rounded-[2.5rem] ring-1 ring-white/15 shadow-2xl shadow-black/40"
               aria-label={`Ver ${star.name}`}
             >
-              <SafeImage src={star.image} alt={star.name} className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105" />
+              {/* Foto viva: aproxima devagar e anda mais lento que a página (parallax) */}
+              <div data-parallax="0.08" data-parallax-max="36" className="parallax">
+                <div className="foto-viva">
+                  <SafeImage src={star.image} alt={star.name} className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105" />
+                </div>
+              </div>
+              <span className="foto-viva-luz pointer-events-none absolute inset-0" aria-hidden="true" />
             </button>
 
             {/* Selo giratório de desconto */}

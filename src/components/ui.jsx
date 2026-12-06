@@ -9,7 +9,7 @@ import { buildPixPayload, copyText, fmtAvg, formatBRL, pixText, qrMatrix } from 
  * ========================================================================== */
 
 /** Imagem com fallback elegante caso a URL externa falhe */
-export function SafeImage({ src, alt, className = "", fallbackIcon: Icon = Leaf }) {
+export function SafeImage({ src, alt, className = "", fallbackIcon: Icon = Leaf, ...rest }) {
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
@@ -22,7 +22,7 @@ export function SafeImage({ src, alt, className = "", fallbackIcon: Icon = Leaf 
       </div>
     );
   }
-  return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />;
+  return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} {...rest} />;
 }
 
 /** Avaliação em estrelas */
