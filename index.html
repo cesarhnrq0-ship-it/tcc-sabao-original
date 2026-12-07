@@ -8,6 +8,13 @@
 <meta name="theme-color" content="#0b2a1f">
 <link rel="canonical" href="https://cesarhnrq0-ship-it.github.io/tcc-sabao-original/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- App na tela inicial do celular -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Farmaura">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- Compartilhamento (WhatsApp, Instagram, Facebook, X) -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
@@ -33,6 +40,28 @@ try{var t=localStorage.getItem("farmaura_theme_v1");if(t==="dark"||t==="light")d
 </script>
 </head>
 <body>
+<!-- Abertura: o logo aparece por um instante na primeira visita da sessão -->
+<style>
+#abertura{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0b2a1f;color:#fff;transition:opacity .5s ease,visibility .5s;animation:abFim .4s 4s forwards}
+#abertura.sair{opacity:0;visibility:hidden}
+#abertura .ab-logo{width:84px;height:84px;animation:abLogo .8s cubic-bezier(.2,.8,.2,1) both}
+#abertura .ab-logo path{stroke-dasharray:60;stroke-dashoffset:60;animation:abTraco 1s .25s ease forwards}
+#abertura .ab-nome{font:400 34px/1 Fraunces,Georgia,serif;letter-spacing:.01em;opacity:0;animation:abNome .7s .45s ease forwards}
+#abertura .ab-nome i{color:#c8f169}
+@keyframes abLogo{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes abTraco{to{stroke-dashoffset:0}}
+@keyframes abNome{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes abFim{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#abertura{display:none}}
+</style>
+<div id="abertura" aria-hidden="true">
+  <svg class="ab-logo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#064e3b"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(14 14) scale(1.5)"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></g></svg>
+  <div class="ab-nome">Farm<i>aura</i></div>
+</div>
+<script>
+window.__t0=Date.now();
+try{if(sessionStorage.getItem("farmaura_abertura")){var a=document.getElementById("abertura");a.parentNode.removeChild(a);}sessionStorage.setItem("farmaura_abertura","1");}catch(e){}
+</script>
 <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
 <div id="root"><div id="boot">Carregando a Farmaura…</div></div>
 <noscript><p style="padding:24px;text-align:center">Ative o JavaScript para usar a loja da Farmaura.</p></noscript>

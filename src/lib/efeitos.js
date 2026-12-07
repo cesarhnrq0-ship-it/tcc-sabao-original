@@ -151,3 +151,38 @@ export const marcarFotoDoCard = (id) => {
   const r = el.getBoundingClientRect();
   if (r.bottom > 0 && r.top < window.innerHeight) el.style.viewTransitionName = "produto-foto";
 };
+
+/**
+ * Ao adicionar um produto: a foto sai do botão clicado e voa até a sacola.
+ * No Android o celular dá uma vibradinha.
+ */
+export const voarParaSacola = (src) => {
+  try { if (navigator.vibrate) navigator.vibrate(15); } catch { /* sem vibração */ }
+  if (!src || !podeAnimar() || !document.body.animate) return;
+  const alvo = document.querySelector('header button[aria-label^="Abrir carrinho"]');
+  if (!alvo) return;
+  const rb = alvo.getBoundingClientRect();
+  if (rb.bottom < 0 || rb.top > window.innerHeight) return;
+  const origem = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  const ra = origem ? origem.getBoundingClientRect() : { left: window.innerWidth / 2 - 30, top: window.innerHeight / 2 - 30, width: 60, height: 60 };
+  const T = 64;
+  const x0 = ra.left + ra.width / 2 - T / 2, y0 = ra.top + ra.height / 2 - T / 2;
+  const x1 = rb.left + rb.width / 2 - T / 2, y1 = rb.top + rb.height / 2 - T / 2;
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  img.setAttribute("aria-hidden", "true");
+  Object.assign(img.style, {
+    position: "fixed", left: "0", top: "0", width: T + "px", height: T + "px", objectFit: "cover",
+    borderRadius: "999px", zIndex: "70", pointerEvents: "none", boxShadow: "0 12px 30px rgba(0,0,0,.25)",
+    border: "3px solid #fff",
+  });
+  document.body.appendChild(img);
+  const meioY = Math.min(y0, y1) - 80;
+  const anim = img.animate([
+    { transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 1 },
+    { transform: `translate(${(x0 + x1) / 2}px, ${meioY}px) scale(.85)`, opacity: 1, offset: 0.45 },
+    { transform: `translate(${x1}px, ${y1}px) scale(.25)`, opacity: 0.4 },
+  ], { duration: 750, easing: "cubic-bezier(.45,.05,.35,1)" });
+  anim.onfinish = anim.oncancel = () => img.remove();
+};

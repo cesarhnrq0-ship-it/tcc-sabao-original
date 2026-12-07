@@ -15,7 +15,7 @@ import { DEFAULT_STOCK, DEFAULT_STORE, MESSAGES_KEY, MOCK_ORDERS, PROFILE_KEY, a
 import { applyAppearance, normalizeAppearance } from "./lib/aparencia";
 import { lerFavoritosDoLink, registrarVisto } from "./lib/recursos";
 import { CompareBar, RecentlyViewed, SharedFavorites } from "./components/loja/Recursos";
-import { comTransicao, marcarFotoDoCard, useParallax, useRolagemSuave, useTituloMascara } from "./lib/efeitos";
+import { comTransicao, marcarFotoDoCard, useParallax, useRolagemSuave, useTituloMascara, voarParaSacola } from "./lib/efeitos";
 import { CloudContext, NavContext, ReviewsContext, StoreContext } from "./lib/contextos";
 import { ArrowUp } from "./lib/icones";
 import { CLOUD_COLLECTIONS, FIREBASE_CONFIG, cloudId, connectFirebase, isTeamEmail, writeUserDoc } from "./lib/nuvem";
@@ -623,8 +623,9 @@ export function App() {
     });
     if (add < qty) notify(`Só restavam ${room} unidades. Adicionamos ${add} ao carrinho.`, "error", "Ver carrinho");
     else notify(`${p.name} adicionado`, "success", opts.silent ? null : "Ver carrinho");
-    setCartBump(true);
-    setTimeout(() => setCartBump(false), 450);
+    voarParaSacola(p.image);
+    setTimeout(() => setCartBump(true), 600);
+    setTimeout(() => setCartBump(false), 1050);
   };
   const updateQty = (lineId, qty) => setCart((prev) => prev.map((i) => (i.lineId === lineId ? { ...i, qty } : i)));
   const removeItem = (lineId) => setCart((prev) => prev.filter((i) => i.lineId !== lineId));

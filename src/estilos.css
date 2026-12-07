@@ -170,3 +170,22 @@ select option,select optgroup{background-color:rgb(var(--surface));color:rgb(var
   .mask-w>span,.mask-w>em { animation-duration: .7s; animation-delay: calc(var(--i,0)*50ms + 80ms); }
   .mascara-on main h2[data-mascara] { transition-duration: .6s; }
 }
+
+/* ===================== TOQUES PREMIUM ===================== */
+/* Imagens: bloco cinza brilhando enquanto a foto carrega */
+.img-carregando{background:linear-gradient(100deg,rgb(var(--stone-200)) 30%,rgb(var(--stone-100)) 50%,rgb(var(--stone-200)) 70%);background-size:300% 100%;animation:esqueleto 1.3s linear infinite}
+@keyframes esqueleto{from{background-position:100% 0}to{background-position:-100% 0}}
+
+/* Pedido concluído: círculo e check desenhados + confete */
+.check-anim{animation:checkPop .5s cubic-bezier(.2,.8,.2,1.4) both}
+.check-anim circle{stroke-dasharray:146;stroke-dashoffset:146;animation:traco .6s .1s ease forwards}
+.check-anim path{stroke-dasharray:40;stroke-dashoffset:40;animation:traco .35s .6s ease forwards}
+@keyframes traco{to{stroke-dashoffset:0}}
+@keyframes checkPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.confete span{position:absolute;top:-12px;left:var(--x);width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;animation:confete 1.8s var(--d) cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes confete{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(240px) rotate(calc(var(--r) + 540deg))}}
+.sem-animacao .confete,.sem-animacao .img-carregando{animation:none}
+@media (prefers-reduced-motion: reduce){.confete{display:none}.check-anim circle,.check-anim path{stroke-dashoffset:0}}
+
+/* Com a barra de compra no rodapé, o botão do chat sobe para não ficar por cima */
+@media (max-width: 767px){ body.com-barra-compra button[data-open]{bottom:calc(5.75rem + env(safe-area-inset-bottom,0px)) !important;transition:bottom .3s ease} }

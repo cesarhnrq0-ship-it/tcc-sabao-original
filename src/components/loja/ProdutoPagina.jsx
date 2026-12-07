@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Field, QRCodeSvg, QtyControl, RatingLine, SafeImage, StarInput, Stars } from "../ui";
 import { CATALOGS, FEATURE_LABELS, PRODUCT_FACTS, productTags } from "../../data/catalogo";
 import { useReviews, useStore } from "../../lib/contextos";
@@ -162,6 +162,20 @@ export function ProductPage({ productId, onBack, onAdd, onCustomize, onOpenPage,
   const { stats } = useReviews();
   const p = allProducts.find((x) => x.id === productId && x.active);
   const [qty, setQty] = useState(1);
+  // Barra de compra fixa no celular: aparece quando a caixa de preço sai da tela
+  const caixaCompra = useRef(null);
+  const [barra, setBarra] = useState(false);
+  useEffect(() => {
+    const el = caixaCompra.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setBarra(!e.isIntersecting && e.boundingClientRect.top < window.innerHeight), { threshold: 0 });
+    io.observe(el);
+    return () => { io.disconnect(); setBarra(false); };
+  }, [productId]);
+  useEffect(() => {
+    document.body.classList.toggle("com-barra-compra", barra);
+    return () => document.body.classList.remove("com-barra-compra");
+  }, [barra]);
   useEffect(() => { setQty(1); }, [productId]);
   useProductSeo(p, stats[productId]);
 
@@ -231,7 +245,7 @@ export function ProductPage({ productId, onBack, onAdd, onCustomize, onOpenPage,
             ))}
           </div>
 
-          <div className="mt-6 rounded-[1.5rem] border border-stone-200 bg-surface p-5">
+          <div ref={caixaCompra} className="mt-6 rounded-[1.5rem] border border-stone-200 bg-surface p-5">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 {p.oldPrice && <p className="text-sm text-stone-500 line-through">{formatBRL(p.oldPrice)}</p>}
@@ -352,6 +366,29 @@ export function ProductPage({ productId, onBack, onAdd, onCustomize, onOpenPage,
             ))}
           </div>
         </section>
+      )}
+      {/* Barra de compra fixa (só no celular) */}
+      {!soldOut && (
+        <div
+          className={`fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-surface/95 px-4 pt-3 shadow-[0_-8px_30px_rgba(0,0,0,.08)] transition-transform duration-300 md:hidden ${barra ? "translate-y-0" : "translate-y-full"}`}
+          style={{ paddingBottom: "calc(.75rem + env(safe-area-inset-bottom, 0px))" }}
+          aria-hidden={!barra}
+        >
+          <div className="flex items-center gap-3">
+            <SafeImage src={p.image} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-stone-900">{p.name}</p>
+              <p className="text-sm font-bold text-emerald-800">{formatBRL(p.price)}</p>
+            </div>
+            <button
+              tabIndex={barra ? 0 : -1}
+              onClick={() => (custom ? onCustomize(p) : onAdd(p, qty))}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-emerald-900 px-5 py-3 text-sm font-semibold text-white active:scale-[.97]"
+            >
+              {custom ? <><PenLine className="h-4 w-4" /> Personalizar</> : <><ShoppingBag className="h-4 w-4" /> Adicionar</>}
+            </button>
+          </div>
+        </div>
       )}
     </main>
   );

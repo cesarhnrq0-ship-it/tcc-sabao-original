@@ -506,9 +506,18 @@ export function CartDrawer({ open, onClose, cart, updateQty, removeItem, onPlace
 
         {/* ---------- ETAPA 3: SUCESSO ---------- */}
         {step === "success" && placedOrder && (
-          <div className="flex flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
-              <CheckCircle2 className="h-10 w-10 text-emerald-700" />
+          <div className="relative flex flex-1 flex-col items-center overflow-y-auto px-6 py-10 text-center">
+            {/* Confete discreto, uma vez só */}
+            <div className="confete pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden" aria-hidden="true">
+              {Array.from({ length: 22 }, (_, i) => (
+                <span key={i} style={{ "--x": `${(i * 47) % 100}%`, "--d": `${(i % 7) * 70}ms`, "--r": `${(i * 53) % 360}deg`, "--c": ["#c8f169", "#34d399", "#fbbf24", "#065f46", "#f472b6"][i % 5] }} />
+              ))}
+            </div>
+            <div className="check-anim relative flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
+              <svg viewBox="0 0 52 52" className="h-12 w-12" aria-hidden="true">
+                <circle cx="26" cy="26" r="23" fill="none" stroke="currentColor" strokeWidth="3" className="text-emerald-600" />
+                <path d="M15 27l7 7 15-16" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-700" />
+              </svg>
             </div>
             <h3 className="mt-5 font-serif text-3xl text-stone-900">Obrigado, {placedOrder.customer.name.split(" ")[0]}!</h3>
             <p className="mt-2 text-sm text-stone-600">

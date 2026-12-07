@@ -3,7 +3,7 @@ import { Field, Logo, PixPayment, QRCodeSvg, SafeImage, StatusBadge } from "../u
 import { ORDER_STATUS, QUIZ, recommend } from "../../data/catalogo";
 import { IMAGES } from "../../data/imagens";
 import { useCloud, useStore } from "../../lib/contextos";
-import { Instagram, ArrowLeft, CheckCircle2, ChevronDown, FlaskConical, Gift, Heart, HelpCircle, Leaf, Mail, MapPin, MessageCircle, Package, Phone, QrCode, Recycle, RotateCcw, Search, ShieldCheck, Truck } from "../../lib/icones";
+import { Instagram, ArrowDown, ArrowLeft, CheckCircle2, ChevronDown, FlaskConical, Gift, Heart, HelpCircle, Leaf, Mail, MapPin, MessageCircle, Package, Phone, QrCode, Recycle, RotateCcw, Search, ShieldCheck, Truck } from "../../lib/icones";
 import { safeUrl, whatsappUrl } from "../../lib/aparencia";
 import { PUBLIC_SITE_URL, downloadQR, DONATION_PRESETS, buildFaq, formatBRL, formatDateTime, normalize, pixText, round2 } from "../../lib/util";
 
@@ -600,6 +600,39 @@ export function FaqSection({ onOpenChat, onContact }) {
 }
 
 /** Rodapé */
+/** Botão "Instalar o app": no Android abre o pedido de instalação; no iPhone explica como fazer */
+function InstalarApp({ notify }) {
+  const instalado = typeof window !== "undefined" && (window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone);
+  const [pode, setPode] = useState(() => typeof window !== "undefined" && !!window.__instalarApp);
+  useEffect(() => {
+    const on = () => setPode(true);
+    window.addEventListener("farmaura-instalavel", on);
+    return () => window.removeEventListener("farmaura-instalavel", on);
+  }, []);
+  if (instalado) return null;
+  const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const instalar = async () => {
+    const e = window.__instalarApp;
+    if (e) {
+      e.prompt();
+      const r = await e.userChoice.catch(() => null);
+      if (r && r.outcome === "accepted") notify("Farmaura instalada na tela inicial!");
+      window.__instalarApp = null;
+      setPode(false);
+    } else if (iphone) {
+      notify("No iPhone: toque em Compartilhar (quadrado com seta) e depois em \"Adicionar à Tela de Início\".");
+    } else {
+      notify("Abra o menu do navegador (⋮) e toque em \"Instalar app\" ou \"Adicionar à tela inicial\".");
+    }
+  };
+  if (!pode && !iphone && !/android/i.test(navigator.userAgent)) return null;
+  return (
+    <button onClick={instalar} className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white transition hover:border-destaque hover:text-destaque">
+      <ArrowDown className="h-3.5 w-3.5" /> Instalar o app no celular
+    </button>
+  );
+}
+
 export function Footer({ notify, onNavigate, onSubscribe }) {
   const { settings, appearance } = useStore();
   const { contato, newsletter } = appearance;
@@ -694,7 +727,19 @@ export function Footer({ notify, onNavigate, onSubscribe }) {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-6 pr-20 text-xs sm:px-6 sm:pr-20 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 pr-20 sm:px-6 sm:pr-20 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          {/* Selo do projeto: quem fez a Farmaura */}
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destaque text-[10px] font-black tracking-wider text-destaque-fg">TCC</span>
+            <p className="text-xs leading-relaxed text-stone-300">
+              <b className="text-white">Projeto de TCC · SENAI</b>
+              <br />
+              Cesar Henrique, Ian, Matheus Henrique e Pedro Henrique
+            </p>
+          </div>
+          <InstalarApp notify={notify} />
+        </div>
+        <p className="mx-auto max-w-7xl px-4 pb-6 pr-20 text-xs sm:px-6 sm:pr-20 lg:px-8">
           © {new Date().getFullYear()} Farmaura Dermocosméticos · Projeto acadêmico (TCC) · Todos os direitos reservados.
         </p>
       </div>

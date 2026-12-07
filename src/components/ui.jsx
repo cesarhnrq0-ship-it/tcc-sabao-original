@@ -11,6 +11,7 @@ import { buildPixPayload, copyText, fmtAvg, formatBRL, pixText, qrMatrix } from 
 /** Imagem com fallback elegante caso a URL externa falhe */
 export function SafeImage({ src, alt, className = "", fallbackIcon: Icon = Leaf, ...rest }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   if (failed) {
     return (
       <div
@@ -22,7 +23,7 @@ export function SafeImage({ src, alt, className = "", fallbackIcon: Icon = Leaf,
       </div>
     );
   }
-  return <img src={src} alt={alt} className={className} loading="lazy" decoding="async" onError={() => setFailed(true)} {...rest} />;
+  return <img src={src} alt={alt} className={`${className} ${loaded ? "" : "img-carregando"}`} loading="lazy" decoding="async" onLoad={() => setLoaded(true)} onError={() => setFailed(true)} {...rest} />;
 }
 
 /** Avaliação em estrelas */
