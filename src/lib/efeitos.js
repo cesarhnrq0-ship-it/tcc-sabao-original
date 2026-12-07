@@ -152,21 +152,31 @@ export const marcarFotoDoCard = (id) => {
   if (r.bottom > 0 && r.top < window.innerHeight) el.style.viewTransitionName = "produto-foto";
 };
 
+/** Último toque/clique na tela: é de onde a foto sai voando */
+let ultimoToque = null;
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", (e) => { ultimoToque = { x: e.clientX, y: e.clientY, t: Date.now() }; }, { capture: true, passive: true });
+}
+
 /**
- * Ao adicionar um produto: a foto sai do botão clicado e voa até a sacola.
- * No Android o celular dá uma vibradinha.
+ * Ao adicionar um produto: a foto sai do ponto tocado e voa até a sacola.
+ * No Android o celular dá uma vibradinha. É curta (menos de 1 s), então roda
+ * mesmo com as animações de fundo desligadas.
  */
 export const voarParaSacola = (src) => {
   try { if (navigator.vibrate) navigator.vibrate(15); } catch { /* sem vibração */ }
-  if (!src || !podeAnimar() || !document.body.animate) return;
+  if (!src || !document.body.animate) return;
   const alvo = document.querySelector('header button[aria-label^="Abrir carrinho"]');
   if (!alvo) return;
   const rb = alvo.getBoundingClientRect();
-  if (rb.bottom < 0 || rb.top > window.innerHeight) return;
-  const origem = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
-  const ra = origem ? origem.getBoundingClientRect() : { left: window.innerWidth / 2 - 30, top: window.innerHeight / 2 - 30, width: 60, height: 60 };
-  const T = 64;
-  const x0 = ra.left + ra.width / 2 - T / 2, y0 = ra.top + ra.height / 2 - T / 2;
+  if (rb.width === 0 || rb.bottom < 0 || rb.top > window.innerHeight) return;
+  let cx, cy;
+  if (ultimoToque && Date.now() - ultimoToque.t < 2000) { cx = ultimoToque.x; cy = ultimoToque.y; }
+  else if (document.activeElement && document.activeElement !== document.body) {
+    const ra = document.activeElement.getBoundingClientRect(); cx = ra.left + ra.width / 2; cy = ra.top + ra.height / 2;
+  } else { cx = window.innerWidth / 2; cy = window.innerHeight / 2; }
+  const T = 72;
+  const x0 = cx - T / 2, y0 = cy - T / 2;
   const x1 = rb.left + rb.width / 2 - T / 2, y1 = rb.top + rb.height / 2 - T / 2;
   const img = document.createElement("img");
   img.src = src;
@@ -174,15 +184,21 @@ export const voarParaSacola = (src) => {
   img.setAttribute("aria-hidden", "true");
   Object.assign(img.style, {
     position: "fixed", left: "0", top: "0", width: T + "px", height: T + "px", objectFit: "cover",
-    borderRadius: "999px", zIndex: "70", pointerEvents: "none", boxShadow: "0 12px 30px rgba(0,0,0,.25)",
-    border: "3px solid #fff",
+    borderRadius: "999px", zIndex: "9999", pointerEvents: "none", boxShadow: "0 14px 34px rgba(0,0,0,.3)",
+    border: "3px solid #fff", background: "#fff", transform: `translate(${x0}px, ${y0}px)`,
   });
   document.body.appendChild(img);
-  const meioY = Math.min(y0, y1) - 80;
+  const meioY = Math.max(10, Math.min(y0, y1) - 90);
   const anim = img.animate([
-    { transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 1 },
-    { transform: `translate(${(x0 + x1) / 2}px, ${meioY}px) scale(.85)`, opacity: 1, offset: 0.45 },
-    { transform: `translate(${x1}px, ${y1}px) scale(.25)`, opacity: 0.4 },
-  ], { duration: 750, easing: "cubic-bezier(.45,.05,.35,1)" });
-  anim.onfinish = anim.oncancel = () => img.remove();
+    { transform: `translate(${x0}px, ${y0}px) scale(.4)`, opacity: 0 },
+    { transform: `translate(${x0}px, ${y0 - 14}px) scale(1.05)`, opacity: 1, offset: 0.15 },
+    { transform: `translate(${(x0 + x1) / 2}px, ${meioY}px) scale(.8)`, opacity: 1, offset: 0.55 },
+    { transform: `translate(${x1}px, ${y1}px) scale(.22)`, opacity: 0.6 },
+  ], { duration: 900, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" });
+  const fim = () => {
+    img.remove();
+    alvo.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" });
+  };
+  anim.onfinish = fim;
+  anim.oncancel = () => img.remove();
 };
