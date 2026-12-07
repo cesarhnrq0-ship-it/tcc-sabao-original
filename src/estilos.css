@@ -191,3 +191,15 @@ select option,select optgroup{background-color:rgb(var(--surface));color:rgb(var
 
 /* Com a barra de compra no rodapé, o botão do chat sobe para não ficar por cima */
 @media (max-width: 767px){ body.com-barra-compra button[data-open]{bottom:calc(5.75rem + env(safe-area-inset-bottom,0px)) !important;transition:bottom .3s ease} }
+
+/* ===================== SITE MAIS LEVE (todos os aparelhos) =====================
+ * Em computadores mais simples, efeitos que ficam rodando o tempo todo
+ * (brilhos em movimento, desfoque atrás de vidro, textura granulada, zoom e
+ * parallax na foto) travavam a rolagem. Ficam desligados em todo lugar. */
+.orb, .float-soft, .spin-slow, .foto-viva, .foto-viva-luz { animation: none !important; }
+.foto-viva { transform: none !important; will-change: auto; }
+.foto-viva-luz { display: none; }
+.parallax { transform: none !important; will-change: auto; }
+.grain::after { display: none; }
+[class*="backdrop-blur"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+header.sticky { background: rgb(var(--page) / .97); }

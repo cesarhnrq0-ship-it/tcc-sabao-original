@@ -1002,7 +1002,7 @@ export function App() {
   const liveSelected = selectedProduct ? store.allProducts.find((p) => p.id === selectedProduct.id) : null;
 
   // Efeitos: rolagem suave, títulos com máscara e parallax (desligam com "reduzir movimento")
-  useRolagemSuave();
+  // Rolagem: usa a do próprio navegador (mais leve em computadores mais simples)
   useTituloMascara();
   useParallax();
 
