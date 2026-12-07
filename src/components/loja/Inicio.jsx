@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { SafeImage } from "../ui";
 import { useNav, useReviews, useStore } from "../../lib/contextos";
 import { ArrowRight, Award, Droplets, FlaskConical, Heart, Leaf, Recycle, ShoppingBag, Sparkles, Sun } from "../../lib/icones";
@@ -13,6 +13,8 @@ export function Hero({ onShop, onAbout }) {
   const nav = useNav();
   const avgAll = approved.length ? approved.reduce((a, r) => a + r.stars, 0) / approved.length : 0;
   // Produto do banner: o escolhido no painel ou o mais vendido em estoque
+  // Proporção real da foto do topo: a moldura segue a foto, sem cortar nem esticar
+  const [proporcao, setProporcao] = useState(null);
   const star = products.find((p) => p.id === h.produtoId) || products.find((p) => p.bestSeller && p.stock > 0) || products.find((p) => p.stock > 0) || products[0];
   const launch = products.find((p) => p.category === "protetor");
   const off = star && star.oldPrice ? Math.round((1 - star.price / star.oldPrice) * 100) : 0;
@@ -110,8 +112,18 @@ export function Hero({ onShop, onAbout }) {
             >
               {/* Foto viva: aproxima devagar e anda mais lento que a página (parallax) */}
               <div data-parallax="0.08" data-parallax-max="36" className="parallax">
-                <div className="foto-viva">
-                  <SafeImage src={star.image} alt={star.name} loading="eager" fetchpriority="high" className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105" />
+                <style>{"@keyframes kenBurnsSuave{from{transform:scale(1.01)}to{transform:scale(1.05) translate(-1%,-1%)}}"}</style>
+                <div className="foto-viva" style={{ animationName: "kenBurnsSuave" }}>
+                  <img
+                    src={star.image}
+                    alt={star.name}
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                    onLoad={(e) => { const { naturalWidth: w, naturalHeight: hh } = e.currentTarget; if (w && hh) setProporcao(w / hh); }}
+                    style={{ aspectRatio: proporcao ? String(proporcao) : "1 / 1" }}
+                    className="block w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
                 </div>
               </div>
               <span className="foto-viva-luz pointer-events-none absolute inset-0" aria-hidden="true" />
