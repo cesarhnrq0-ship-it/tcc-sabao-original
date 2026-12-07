@@ -103,7 +103,7 @@ export function Hero({ onShop, onAbout }) {
 
         {/* Composição do produto em destaque */}
         {star && (
-          <div className="relative mx-auto mb-8 w-full max-w-md lg:mb-0 lg:max-w-none">
+          <div className="relative mx-auto w-full max-w-md sm:mb-8 lg:mb-0 lg:max-w-none">
             <div className="absolute inset-6 -z-10 rounded-[3rem] bg-gradient-to-br from-destaque/40 via-emerald-400/20 to-transparent blur-2xl" />
             <button
               onClick={() => nav.openPage(star.id)}
@@ -145,7 +145,7 @@ export function Hero({ onShop, onAbout }) {
 
             {/* Cartão flutuante de preço */}
             {/* Posição fica no invólucro; a animação de flutuar fica no cartão (as duas usam "transform" e uma apagava a outra no celular) */}
-            <div className="absolute inset-x-4 -bottom-10 sm:inset-x-auto sm:right-[-1.5rem] sm:w-72">
+            <div className="relative z-10 mx-4 -mt-10 sm:absolute sm:inset-x-auto sm:-bottom-10 sm:right-[-1.5rem] sm:mx-0 sm:mt-0 sm:w-72">
             <div className="float-soft rounded-3xl bg-white/95 p-4 text-[#1c1917] shadow-2xl shadow-black/30 backdrop-blur">
               <div className="flex items-center gap-3">
                 <SafeImage src={star.image} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
